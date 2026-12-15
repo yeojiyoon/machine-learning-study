@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.vscode/
+.ipynb_checkpoints/
+
+# Environment
+.env
+
+# Datasets
+data/
+
+# Model weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
