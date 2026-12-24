@@ -13,22 +13,43 @@ from common import check, numerical_grad
 
 def softmax(z):
     """z: (N,K) -> (N,K), 각 행의 합이 1. 수치 안정성(큰 z에서 overflow) 고려."""
-    # TODO: 여기를 직접 구현하세요 (정답: solution/c1_softmax_ce.py)
-    raise NotImplementedError
+
+    N, K = z.shape #N: 클래스 수, #K: 샘플 수, z: 한 생이 샘플 하나의 로짓
+    e = z - z.max(axis = 1, keepdims=True)
+    e = np.exp(e) # 모든 z에 대해 exp를 취함
+
+    for n in range(N):
+        e[n] /= e[n].sum()
+        
+    return e
 
 
 def cross_entropy(logits, y):
     """평균 교차엔트로피 (스칼라). log(softmax(z))를 직접 안정적으로 계산할 것:
     log p_k = z_k - max - log(sum(exp(z - max)))"""
-    # TODO: 여기를 직접 구현하세요 (정답: solution/c1_softmax_ce.py)
-    raise NotImplementedError
+    
+    z = logits - logits.max(axis = 1, keepdims = True)
+    logp = z - np.log(np.exp(z).sum(axis = 1, keepdims = True))
+    
+    N, K = logits.shape
+    q = np.zeros((N, K))
+    q[np.arange(N), y] = 1
+    
+    CE = -np.sum(q * logp) / N
+    
+    return CE
 
 
 def ce_grad(logits, y):
     """dL/dlogits, shape (N,K). 힌트: (softmax - onehot) / N"""
-    # TODO: 여기를 직접 구현하세요 (정답: solution/c1_softmax_ce.py)
-    raise NotImplementedError
-
+    
+    # CE의 p에 대한 편미분
+    p = softmax(logits)
+    q = np.zeros_like(p)
+    q[np.arange(logits.shape[0]), y] = 1
+    grad = (p - q) / logits.shape[0]
+    
+    return grad
 
 # ---- 이진 분류 버전: 로짓 s (N,), 라벨 y in {0,1} ----
 def sigmoid(s):
